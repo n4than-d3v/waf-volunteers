@@ -147,7 +147,7 @@
     }
   </tbody>
 </table>
-} @else if (_status ===PatientStatus.ReadyForRelease) {
+} @else if (_status === PatientStatus.ReadyForRelease) {
 <table>
   <thead>
     <tr>
@@ -289,6 +289,7 @@
       <th>Reference</th>
       <th>Species</th>
       <th>Variant</th>
+      <th>Last pen</th>
       <th>Date admitted</th>
       <th>Date dispositioned</th>
       <th>Status</th>
@@ -302,6 +303,17 @@
       </td>
       <td>{{ patient.species }}</td>
       <td>{{ patient.speciesVariant }}</td>
+      @if (patient.pen) {
+      <td>
+        {{ patient.pen }} @if (patient.uniqueIdentifier) {
+        <span class="unique-identifier">{{ patient.uniqueIdentifier }}</span>
+        }
+      </td>
+      } @else {
+      <td>
+        <span class="outdated">Homeless</span>
+      </td>
+      }
       <td>{{ patient.admitted | date: 'd MMM yyyy HH:mm' }}</td>
       <td>{{ patient.dispositioned | date: 'd MMM yyyy HH:mm' }}</td>
       <td>{{ getDisposition(patient) }}</td>

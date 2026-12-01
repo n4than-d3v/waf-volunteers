@@ -53,6 +53,8 @@ import { adminLearningReducer } from './admin/learning/reducer';
 import { AdminLearningEffects } from './admin/learning/effects';
 import { LearningEffects } from './volunteer/learning/effects';
 import { learningReducer } from './volunteer/learning/reducer';
+import { receptionReducer } from './reception/reducer';
+import { ReceptionEffects } from './reception/effects';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -128,6 +130,9 @@ export const appConfig: ApplicationConfig = {
       // Clocking
       clocking: clockingReducer,
 
+      // Reception
+      reception: receptionReducer,
+
       // Auxiliary
       auxDevPlan: auxDevPlanReducer,
     }),
@@ -157,6 +162,9 @@ export const appConfig: ApplicationConfig = {
 
       // Clocking
       ClockingEffects,
+
+      // Reception
+      ReceptionEffects,
 
       // Auxiliary
       AuxDevPlanEffects,

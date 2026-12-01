@@ -9,6 +9,7 @@ import { ResetPasswordState } from './authentication/reset-password/state';
 import { ClockingState } from './clocking/state';
 import { HospitalState } from './hospital/state';
 import { HospitalStockState } from './hospital/stock/state';
+import { ReceptionState } from './reception/state';
 import { AuxDevPlanState } from './vet/aux-dev-plans/state';
 import { OrphanFeederState } from './volunteer/home-care/state';
 import { LearningState } from './volunteer/learning/state';
@@ -41,6 +42,9 @@ export interface AppState {
 
   // Clocking
   clocking: ClockingState;
+
+  // Reception
+  reception: ReceptionState;
 
   // Auxiliary
   auxDevPlan: AuxDevPlanState;

@@ -72,6 +72,8 @@ export class LoginEffects {
           this.router.navigateByUrl('/boards');
         } else if (this.tokenProvider.isVet()) {
           this.router.navigateByUrl('/vet/dashboard');
+        } else if (this.tokenProvider.isReception()) {
+          this.router.navigateByUrl('/reception/dashboard');
         } else {
           this.router.navigateByUrl('/volunteer/dashboard');
         }

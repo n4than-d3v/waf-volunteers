@@ -86,6 +86,7 @@ export class AdminUsersUpdateInfoComponent implements OnDestroy {
       APP_ADMIN: new FormControl(false),
       APP_CLOCKING: new FormControl(false),
       APP_BOARDS: new FormControl(false),
+      APP_RECEPTION: new FormControl(false),
       CLOCKING_REGULAR: new FormControl(false),
     }),
     homeCarerPermissions: new FormGroup({
@@ -157,6 +158,7 @@ export class AdminUsersUpdateInfoComponent implements OnDestroy {
             APP_ADMIN: !!(profile.roles & Roles.APP_ADMIN),
             APP_CLOCKING: !!(profile.roles & Roles.APP_CLOCKING),
             APP_BOARDS: !!(profile.roles & Roles.APP_BOARDS),
+            APP_RECEPTION: !!(profile.roles & Roles.APP_RECEPTION),
             CLOCKING_REGULAR: !!(profile.roles & Roles.CLOCKING_REGULAR),
           },
           homeCarerPermissions: {
@@ -260,6 +262,9 @@ export class AdminUsersUpdateInfoComponent implements OnDestroy {
               : 0) |
             (this.form.controls.roles.controls.APP_BOARDS.value
               ? Roles.APP_BOARDS
+              : 0) |
+            (this.form.controls.roles.controls.APP_RECEPTION.value
+              ? Roles.APP_RECEPTION
               : 0) |
             (this.form.controls.roles.controls.CLOCKING_REGULAR.value
               ? Roles.CLOCKING_REGULAR

@@ -4,6 +4,7 @@ import {
   isAuthenticated,
   isBoards,
   isClocking,
+  isReception,
   isVetOrAux,
 } from './authentication/guards';
 
@@ -71,5 +72,10 @@ export const routes: Routes = [
     path: 'vet',
     canActivate: [isAuthenticated, isVetOrAux],
     loadChildren: () => import('./app.routes.vet').then((m) => m.routes),
+  },
+  {
+    path: 'reception',
+    canActivate: [isAuthenticated, isReception],
+    loadChildren: () => import('./app.routes.reception').then((m) => m.routes),
   },
 ];

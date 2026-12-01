@@ -13,6 +13,7 @@ public partial class Program
     private const string orphanFeederPolicy = "OrphanFeeder";
     private const string vetOrOrphanFeederPolicy = "VetOrOrphanFeeder";
     private const string clockingPolicy = "Clocking";
+    private const string receptionPolicy = "Reception";
 
     private const string loginRateLimiterPolicy = "LoginPolicy";
 
@@ -47,7 +48,8 @@ public partial class Program
             .AddPolicy(vetOrAuxPolicy, policy => policy.RequireAssertion((AuthorizationHandlerContext context) => context.User.IsVetOrAux()))
             .AddPolicy(orphanFeederPolicy, policy => policy.RequireAssertion((AuthorizationHandlerContext context) => context.User.IsOrphanFeeder()))
             .AddPolicy(vetOrOrphanFeederPolicy, policy => policy.RequireAssertion((AuthorizationHandlerContext context) => context.User.IsVet() || context.User.IsOrphanFeeder()))
-            .AddPolicy(clockingPolicy, policy => policy.RequireAssertion((AuthorizationHandlerContext context) => context.User.IsClocking()));
+            .AddPolicy(clockingPolicy, policy => policy.RequireAssertion((AuthorizationHandlerContext context) => context.User.IsClocking()))
+            .AddPolicy(receptionPolicy, policy => policy.RequireAssertion((AuthorizationHandlerContext context) => context.User.IsReception()));
 
         builder.Services.AddTransient<ILoginPolicyService, LoginPolicyService>();
 

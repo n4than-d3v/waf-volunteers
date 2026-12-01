@@ -20,6 +20,7 @@ using Api.Handlers.Hospital.Patients.Prescriptions.Instructions;
 using Api.Handlers.Hospital.Patients.Prescriptions.Medications;
 using Api.Handlers.Hospital.Patients.Rechecks;
 using Api.Handlers.Hospital.PatientTypes;
+using Api.Handlers.Hospital.Reception.Merchandise;
 using Api.Handlers.Hospital.Reports;
 using Api.Handlers.Hospital.Tasks;
 using Api.Handlers.Hospital.Tasks.Concerns;
@@ -56,6 +57,60 @@ public partial class Program
         RegisterStockRoutes(api);
         RegisterAuxDevPlanRoutes(api);
         RegisterHusbandryLearningRoutes(api);
+        RegisterReceptionRoutes(api);
+    }
+
+    private static void RegisterReceptionRoutes(RouteGroupBuilder api)
+    {
+        var apiReception = api.MapGroup("/reception");
+
+        apiReception
+            .MapGet(
+                "/dashboard",
+                (IMediator mediator) => mediator.Send(new GetReceptionDashboard())
+            )
+            .AddNote("Reception views dashboard")
+            .RequireAuthorization(receptionPolicy);
+
+        apiReception
+            .MapGet(
+                "/people",
+                (IMediator mediator, string text) => mediator.Send(new SearchPeople { Text = text })
+            )
+            .AddNote("Reception searches for a person")
+            .RequireAuthorization(receptionPolicy);
+
+        apiReception
+            .MapGet(
+                "/recent-people",
+                (IMediator mediator) => mediator.Send(new GetMostRecentPeople())
+            )
+            .AddNote("Reception gets most recent people")
+            .RequireAuthorization(receptionPolicy);
+
+        apiReception
+            .MapGet(
+                "/merchandise",
+                (IMediator mediator) => mediator.Send(new GetMerchandise())
+            )
+            .AddNote("Reception gets merchandise")
+            .RequireAuthorization(receptionPolicy);
+
+        apiReception
+            .MapGet(
+                "/first-time-admissions",
+                (IMediator mediator) => mediator.Send(new GetFirstTimePatientAdmissions())
+            )
+            .AddNote("Reception views first time patient admissions")
+            .RequireAuthorization(receptionPolicy);
+
+        apiReception
+            .MapPost(
+                "/admit-patient",
+                (IMediator mediator, AdmitPatient request) => mediator.Send(request)
+            )
+            .AddNote("Reception admits patient")
+            .RequireAuthorization(receptionPolicy);
     }
 
     private static void RegisterHusbandryLearningRoutes(RouteGroupBuilder api)

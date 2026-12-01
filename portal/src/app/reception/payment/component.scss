@@ -1,0 +1,264 @@
+h1 {
+  margin-bottom: 1rem;
+}
+
+section {
+  .title {
+    background-color: var(--theme-primary);
+    color: white;
+    padding: 0.25rem 0.75rem;
+  }
+
+  .question {
+    padding: 0.5rem 0.75rem 1rem;
+    border: solid 5px var(--theme-primary);
+  }
+}
+
+.selector {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+
+  .selectable {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    padding: 0.35rem 0.5rem;
+    border: solid 2px rgb(203, 203, 203);
+    background-color: rgb(243, 243, 243);
+    cursor: pointer;
+    position: relative;
+    min-width: 20rem;
+    max-width: 20rem;
+
+    &:hover,
+    &.selected {
+      background-color: rgb(223, 223, 223);
+    }
+
+    img {
+      max-width: 4rem;
+    }
+
+    .selected-img {
+      display: none;
+      max-width: 2rem;
+      position: absolute;
+      top: -0.3rem;
+      right: -0.3rem;
+    }
+
+    &.small {
+      min-width: 10rem;
+      max-width: 10rem;
+
+      .selected-img {
+        max-width: 3.1rem;
+      }
+    }
+
+    &.selected {
+      border-color: var(--theme-color-4);
+      border-width: 5px;
+
+      .selected-img {
+        display: block;
+      }
+
+      p {
+        font-weight: bold;
+      }
+    }
+  }
+}
+
+.margin-top {
+  margin-top: 0.75rem;
+}
+
+/*
+
+.merchandise {
+  display: flex;
+  flex-direction: row;
+
+  .categories {
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: row;
+    gap: 0rem;
+
+    flex-basis: 30rem;
+    flex-shrink: 0;
+
+    .category {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+
+      &:hover {
+        background-color: var(--theme-color-3);
+        color: white;
+      }
+
+      &.selected {
+        background-color: var(--theme-color-6);
+        color: white;
+
+        p {
+          font-weight: bold;
+        }
+      }
+
+      img {
+        max-width: 10rem;
+      }
+
+      p {
+        max-width: 10rem;
+        text-align: center;
+      }
+    }
+  }
+
+  .items {
+    flex-grow: 1;
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    border: solid 5px var(--theme-color-6);
+
+    .item {
+      img {
+        max-width: 10rem;
+        max-height: 10rem;
+      }
+
+      p {
+        max-width: 10rem;
+      }
+    }
+  }
+}
+*/
+
+.merchandise {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 1rem;
+
+  .categories {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 0.5rem;
+
+    .category {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+
+      padding: 0.75rem;
+      border: 2px solid transparent;
+
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+
+      img {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: contain;
+      }
+
+      span {
+        margin-top: 0.5rem;
+        text-align: center;
+      }
+
+      &:hover {
+        background: var(--theme-color-3);
+        color: white;
+      }
+
+      &.selected {
+        background: var(--theme-color-6);
+        color: white;
+        border-color: var(--theme-color-6);
+        font-weight: bold;
+      }
+    }
+  }
+
+  .items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(25rem, 1fr));
+    align-content: start;
+    gap: 0.25rem;
+
+    .item {
+      min-width: 0;
+      overflow: hidden;
+      background: rgb(234, 234, 234);
+      border: solid 2px rgb(215, 215, 215);
+      display: flex;
+
+      &.added {
+        background: var(--theme-color-6);
+        border: solid 2px var(--theme-color-6);
+        color: white;
+      }
+
+      img {
+        max-width: 10rem;
+        max-height: 10rem;
+      }
+
+      .item-details {
+        padding: 0.25rem 0.5rem;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+
+        p {
+          margin: 0;
+        }
+
+        .item-name {
+          font-weight: 600;
+        }
+
+        .item-price {
+          margin-top: 0.4rem;
+          opacity: 0.7;
+        }
+
+        .quantity-buttons {
+          margin-top: 0.75rem;
+          display: flex;
+          gap: 1rem;
+          align-items: center;
+          justify-content: flex-end;
+          flex: 1;
+          max-height: max-content;
+          margin-top: auto;
+
+          p {
+            font-size: 18pt;
+            font-family: "Courier New", Courier, monospace;
+          }
+
+          button {
+            min-width: 3rem;
+          }
+        }
+      }
+    }
+  }
+}

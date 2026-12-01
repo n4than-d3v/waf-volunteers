@@ -1,0 +1,128 @@
+<h1>Take payment</h1>
+
+<section>
+  <h2 class="title">Person</h2>
+  <div class="question">
+    <people-search
+      [showRecent]="true"
+      (onSelectPerson)="selectPerson($event)"
+    ></people-search>
+  </div>
+</section>
+
+<section>
+  <h2 class="title">Merchandise</h2>
+  <div class="question">
+    <p>Was any merchandise purchased?</p>
+
+    <div class="selector">
+      <div
+        class="selectable small"
+        [class.selected]="merchandisePurchased === 'Y'"
+        (click)="merchandisePurchased = 'Y'"
+      >
+        <img src="images/reception/selected.svg" class="selected-img" />
+
+        <p>Yes</p>
+      </div>
+      <div
+        class="selectable small"
+        [class.selected]="merchandisePurchased === 'N'"
+        (click)="merchandisePurchased = 'N'"
+      >
+        <img src="images/reception/selected.svg" class="selected-img" />
+
+        <p>No</p>
+      </div>
+    </div>
+
+    @if (merchandisePurchased === 'Y') {
+    <div class="margin-top">
+      <p>Which merchandise was purchased?</p>
+
+      @if (merchandise$ | async; as categories) { @if (categories.loading) {
+      <spinner></spinner>
+      } @else if (categories.error) {
+      <div class="error">Error occurred</div>
+      } @else if (categories.data) {
+
+      <div class="merchandise">
+        <div class="categories">
+          @for (category of categories.data; track category.id) { @if
+          (category.name && category.imageUrl) {
+          <button
+            class="category"
+            [class.selected]="category.id === hoveredCategory?.id"
+            (click)="hoveredCategory = category"
+          >
+            <img [src]="category.imageUrl" [alt]="category.name" />
+            <span [innerHTML]="category.name"></span>
+          </button>
+          } }
+        </div>
+
+        <div class="items">
+          @for (item of hoveredCategory?.merchandiseItems; track item.id) { @if
+          (item.price) {
+          <div
+            class="item"
+            [class.added]="!!selectedMerchandise[item.id]?.quantity"
+          >
+            <img [src]="item.imageUrl" [alt]="item.name" />
+            <div class="item-details">
+              <p class="item-name" [innerHTML]="item.name"></p>
+              <p class="item-price">{{ item.price | currency: 'GBP' }}</p>
+              <div class="quantity-buttons">
+                @if (selectedMerchandise[item.id]) { @if
+                (selectedMerchandise[item.id].quantity) {
+                <button
+                  class="button button--warning"
+                  (click)="selectedMerchandise[item.id].quantity = selectedMerchandise[item.id].quantity - 1"
+                >
+                  -
+                </button>
+                } @else {
+                <p>&nbsp;</p>
+                }
+                <p class="item-quantity">
+                  {{ selectedMerchandise[item.id].quantity }}
+                </p>
+                <button
+                  class="button button--primary"
+                  (click)="selectedMerchandise[item.id].quantity = selectedMerchandise[item.id].quantity + 1"
+                >
+                  +
+                </button>
+                } @else {
+                <p>&nbsp;</p>
+                <p class="item-quantity">0</p>
+                <button
+                  class="button button--primary"
+                  (click)="selectedMerchandise[item.id] = { item, quantity: 1}"
+                >
+                  +
+                </button>
+                }
+              </div>
+            </div>
+          </div>
+          } }
+        </div>
+      </div>
+
+      } }
+    </div>
+    }
+  </div>
+</section>
+
+<section>
+  <h2 class="title">Payment details</h2>
+  <div class="question">
+    <p></p>
+  </div>
+</section>
+
+<p>Merchandise purchased (Items + quantity)</p>
+
+<p>Payments (Type, Amount, TXN [if card])</p>

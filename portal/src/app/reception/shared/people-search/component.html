@@ -1,0 +1,161 @@
+<div class="margin-top">
+  <p>Please ask for their details.</p>
+  <p>You can look them up using their name, address, or postcode.</p>
+  <div class="field">
+    <input
+      id="search"
+      type="text"
+      [(ngModel)]="search"
+      (ngModelChange)="onSearchChange($event)"
+      [ngModelOptions]="{ standalone: true }"
+      autocomplete="off"
+    />
+  </div>
+</div>
+@if (searchPeopleResults$ | async; as searchPeople) { @if (recentPeopleResults$
+| async; as recentPeople) { @if (searchPeople.loading || recentPeople.loading) {
+<spinner></spinner>
+} @else if (searchPeople.error || recentPeople.error) {
+<div class="error">Error occurred</div>
+} @else if (searchPeople.data || recentPeople.data) { @if ((searchPeople.data &&
+searchPeople.data.results.length) || (showRecent && recentPeople.data &&
+recentPeople.data.results.length)) {
+<div class="gdpr-warning">
+  <img src="images/reception/gdpr.webp" />
+  <div>
+    <h3>GDPR Warning</h3>
+    <p>
+      If there is any confusion for which person to select, ask them to provide
+      more information. Do not read out personal information such as addresses,
+      phone numbers, or emails until they have said it first.
+    </p>
+  </div>
+</div>
+} @if (searchResultTerm && searchPeople.data && searchPeople.data.results.length
+=== 0) {
+<div class="error no-results">
+  No results found.<br />
+  Ensure you are only searching for their name, address, or postcode.
+</div>
+} @if (searchPeople.data && searchPeople.data.results.length) {
+<div class="people-results">
+  @for (person of searchPeople.data.results; track person.entity.id) {
+  <div
+    class="people-result"
+    [class.selected]="selectedPerson?.id === person.entity.id"
+    (click)="selectPerson(person.entity)"
+  >
+    <img src="images/reception/selected.svg" class="selected-img" />
+
+    <div class="person-name">
+      <p
+        class="people-result__name"
+        [innerHTML]="
+    person.entity.name.full
+      | highlight: searchResultTerm
+  "
+      ></p>
+
+      @if (isRescuer(person.entity)) {
+      <div class="rescuer">Rescuer</div>
+      }
+    </div>
+
+    <div class="people-result__address">
+      <img src="images/reception/home.svg" />
+      <span
+        [innerHTML]="
+      (person.entity | personAddress)
+      | highlight: searchResultTerm
+    "
+      ></span>
+    </div>
+
+    <div class="people-result__number">
+      <img src="images/reception/phone.svg" />
+      <span
+        [innerHTML]="
+      (person.entity | personNumber)
+    "
+      ></span>
+    </div>
+
+    <div class="people-result__email">
+      <img src="images/reception/email.svg" />
+      <span
+        [innerHTML]="
+      (person.entity | personEmail)
+    "
+      ></span>
+    </div>
+  </div>
+  }
+</div>
+} @if (showRecent && recentPeople.data && recentPeople.data.results.length) {
+<h3 class="recent">Recent visitors</h3>
+<div class="people-results">
+  @for (person of recentPeople.data.results; track person.entity.id) {
+  <div
+    class="people-result"
+    [class.selected]="selectedPerson?.id === person.entity.id"
+    (click)="selectPerson(person.entity)"
+  >
+    <img src="images/reception/selected.svg" class="selected-img" />
+
+    <div class="person-name">
+      <p class="people-result__name" [innerHTML]="person.entity.name.full"></p>
+
+      @if (isRescuer(person.entity)) {
+      <div class="rescuer">Rescuer</div>
+      }
+    </div>
+
+    <div class="people-result__address">
+      <img src="images/reception/home.svg" />
+      <span [innerHTML]="(person.entity | personAddress)"></span>
+    </div>
+
+    <div class="people-result__number">
+      <img src="images/reception/phone.svg" />
+      <span
+        [innerHTML]="
+      (person.entity | personNumber)
+    "
+      ></span>
+    </div>
+
+    <div class="people-result__email">
+      <img src="images/reception/email.svg" />
+      <span
+        [innerHTML]="
+      (person.entity | personEmail)
+    "
+      ></span>
+    </div>
+
+    <div class="interactions">
+      @for (admission of person.admissions; track admission.id) {
+      <p class="admission">
+        <strong class="time">
+          [{{ admission.created_at | date: 'HH:mm' }}]
+        </strong>
+        Admitted a {{ admission.c_animal }}
+      </p>
+      } @for (payment of person.payments; track payment.id) {
+      <p class="payment">
+        <strong class="time">[{{ payment.created_at | date: 'HH:mm' }}]</strong>
+        @if (payment.c_donation_amount !== null) { Paid {{
+        payment.c_donation_amount.value | currency:
+        payment.c_donation_amount.currency }} } @else if
+        (payment.c_merchandise_amount !== null) { Paid {{
+        payment.c_merchandise_amount.value | currency:
+        payment.c_merchandise_amount.currency }} } {{
+        payment.c_payment_method.join(', ') === 'Card' ? 'by card' : 'in cash'
+        }}
+      </p>
+      }
+    </div>
+  </div>
+  }
+</div>
+} } } }

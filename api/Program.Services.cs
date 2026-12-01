@@ -16,6 +16,6 @@ public partial class Program
         builder.Services.AddTransient<IPushService, PushService>();
         builder.Services.AddTransient<IRotaService, RotaService>();
         builder.Services.AddTransient<IBeaconService, BeaconService>();
+        builder.Services.AddTransient<IWooCommerceSyncService, WooCommerceSyncService>();
     }
 }
-

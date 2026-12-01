@@ -9,7 +9,8 @@
   display: inline-block;
   position: relative;
   border: 3px solid;
-  border-color: #fff #fff transparent transparent;
+  border-color: var(--theme-primary-lighter) var(--theme-primary-lighter)
+    transparent transparent;
   box-sizing: border-box;
   animation: rotation 1s linear infinite;
 }
@@ -36,7 +37,8 @@
 .loader::before {
   width: 32px;
   height: 32px;
-  border-color: #fff #fff transparent transparent;
+  border-color: var(--theme-primary-darker) var(--theme-primary-darker)
+    transparent transparent;
   animation: rotation 1.5s linear infinite;
 }
 

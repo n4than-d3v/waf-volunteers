@@ -1750,6 +1750,57 @@ namespace Api.Migrations
                     b.ToTable("SpeciesVariants");
                 });
 
+            modelBuilder.Entity("Api.Database.Entities.Hospital.Reception.MerchandiseCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("WooCommerceCategoryId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MerchandiseCategories");
+                });
+
+            modelBuilder.Entity("Api.Database.Entities.Hospital.Reception.MerchandiseItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("numeric");
+
+                    b.Property<int>("WooCommerceProductId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MerchandiseItems");
+                });
+
             modelBuilder.Entity("Api.Database.Entities.Hospital.Tasks.CustomDailyTask", b =>
                 {
                     b.Property<int>("Id")
@@ -2608,6 +2659,21 @@ namespace Api.Migrations
                     b.HasIndex("PatientsId");
 
                     b.ToTable("DispositionReasonPatient");
+                });
+
+            modelBuilder.Entity("MerchandiseCategoryMerchandiseItem", b =>
+                {
+                    b.Property<int>("MerchandiseCategoriesId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MerchandiseItemsId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("MerchandiseCategoriesId", "MerchandiseItemsId");
+
+                    b.HasIndex("MerchandiseItemsId");
+
+                    b.ToTable("MerchandiseCategoryMerchandiseItem");
                 });
 
             modelBuilder.Entity("PatientTag", b =>
@@ -3575,6 +3641,21 @@ namespace Api.Migrations
                     b.HasOne("Api.Database.Entities.Hospital.Patients.Patient", null)
                         .WithMany()
                         .HasForeignKey("PatientsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MerchandiseCategoryMerchandiseItem", b =>
+                {
+                    b.HasOne("Api.Database.Entities.Hospital.Reception.MerchandiseCategory", null)
+                        .WithMany()
+                        .HasForeignKey("MerchandiseCategoriesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Api.Database.Entities.Hospital.Reception.MerchandiseItem", null)
+                        .WithMany()
+                        .HasForeignKey("MerchandiseItemsId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

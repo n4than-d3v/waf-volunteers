@@ -12,8 +12,13 @@ public interface IBeaconService
     Task<BeaconVolunteersFilterResults> GetActiveVolunteersAsync();
     Task<BeaconVolunteersFilterResults> GetFormerVolunteersAsync();
     Task<BeaconPatientAdmissionsFilterResults> GetPatientAdmissionsAsync(DateTime after);
+    Task<BeaconPatientAdmissionsFilterResults> GetFirstTimePatientAdmissionsAsync(DateTime after);
+    Task<BeaconReceptionPaymentsFilterResults> GetReceptionPaymentsAsync(DateTime after);
+    Task<BeaconSearchPeopleResults> SearchPeople(string text);
     Task UpdatePatientDispositionAsync(int id, BeaconDisposition disposition);
     Task UpdatePatientReferenceAsync(int id, string reference);
+    Task<bool> AdmitPatient(AdmitPatientCommand command);
+    Task<bool> AdmitFirstTimePatient(int id, AdmitPatientCommand command);
 }
 
 public partial class BeaconService : IBeaconService
@@ -104,6 +109,130 @@ public partial class BeaconService : IBeaconService
             page++;
         }
         return allResults;
+    }
+
+    public async Task<bool> AdmitPatient(AdmitPatientCommand command)
+    {
+        var response = await _client.PostAsJsonAsync($"entity/c_patient_admissions", command);
+
+        var json = await response.Content.ReadAsStringAsync();
+        Console.WriteLine(json);
+
+        return response.IsSuccessStatusCode;
+    }
+
+    public async Task<bool> AdmitFirstTimePatient(int id, AdmitPatientCommand command)
+    {
+        var response = await _client.PatchAsJsonAsync($"entity/c_patient_admissions/{id}", command);
+
+        var json = await response.Content.ReadAsStringAsync();
+        Console.WriteLine(json);
+
+        return response.IsSuccessStatusCode;
+    }
+
+    public async Task<BeaconPatientAdmissionsFilterResults> GetFirstTimePatientAdmissionsAsync(DateTime after)
+    {
+        var allResults = new BeaconPatientAdmissionsFilterResults
+        {
+            total = 0,
+            results = []
+        };
+        bool running = true;
+        int page = 1;
+        while (running)
+        {
+            var response = await _client.GetAsync($"entities/c_patient_admissions?page={page}&per_page=200&sort_by=created_at&sort_direction=desc");
+            var results = await response.Content.ReadFromJsonAsync<BeaconPatientAdmissionsFilterResults>();
+            var relevant = results.results.Where(x =>
+                after <= x.entity.created_at &&
+                _live <= x.entity.created_at &&
+                (
+                    x.entity.c_animal == null ||
+                    x.entity.c_animal.Count == 0 ||
+                    x.entity.c_animal.All(y => y == "N/A")
+                )
+            ).ToList();
+            running = !(results.results.Any(x => x.entity.created_at < after) || results.results.Count == 0);
+            allResults.total += relevant.Count;
+            allResults.results.AddRange(relevant);
+            page++;
+        }
+        return allResults;
+    }
+
+    public async Task<BeaconReceptionPaymentsFilterResults> GetReceptionPaymentsAsync(DateTime after)
+    {
+        var allResults = new BeaconReceptionPaymentsFilterResults
+        {
+            total = 0,
+            results = []
+        };
+        bool running = true;
+        int page = 1;
+        while (running)
+        {
+            var response = await _client.GetAsync($"entities/c_reception_payments?page={page}&per_page=200&sort_by=created_at&sort_direction=desc");
+            var results = await response.Content.ReadFromJsonAsync<BeaconReceptionPaymentsFilterResults>();
+            var relevant = results.results.Where(x =>
+                after <= x.entity.created_at &&
+                _live <= x.entity.created_at
+            ).ToList();
+            running = !(results.results.Any(x => x.entity.created_at < after) || results.results.Count == 0);
+            allResults.total += relevant.Count;
+            allResults.results.AddRange(relevant);
+            page++;
+        }
+        return allResults;
+    }
+
+    public async Task<BeaconSearchPeopleResults> SearchPeople(string text)
+    {
+        var response = await _client.PostAsJsonAsync($"entities/person/filter?page=1&per_page=10&sort_by=created_at&sort_direction=desc", new SearchPeopleRequest
+        {
+            filter_strictness = "any",
+            filter_conditions = [
+                new SearchPeopleRequest.FilterCondition
+                {
+                    field = "name.full",
+                    @operator = "contains",
+                    value = text
+                },
+                new SearchPeopleRequest.FilterCondition
+                {
+                    field = "address.address_line_one",
+                    @operator = "contains",
+                    value = text
+                },
+                new SearchPeopleRequest.FilterCondition
+                {
+                    field = "address.address_line_two",
+                    @operator = "contains",
+                    value = text
+                },
+                new SearchPeopleRequest.FilterCondition
+                {
+                    field = "address.postal_code",
+                    @operator = "contains",
+                    value = text
+                }
+            ]
+        });
+
+        return await response.Content.ReadFromJsonAsync<BeaconSearchPeopleResults>();
+    }
+
+    public class SearchPeopleRequest
+    {
+        public FilterCondition[] filter_conditions { get; set; }
+        public string filter_strictness { get; set; }
+
+        public class FilterCondition
+        {
+            public string field { get; set; }
+            public string @operator { get; set; }
+            public object value { get; set; }
+        }
     }
 
     public async Task UpdatePatientReferenceAsync(int id, string reference)

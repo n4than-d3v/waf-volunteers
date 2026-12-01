@@ -1,0 +1,18 @@
+h1 {
+  margin-bottom: 1rem;
+}
+
+.sections {
+  display: flex;
+  gap: 1rem;
+
+  section {
+    flex: 1;
+
+    .section-header {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+  }
+}

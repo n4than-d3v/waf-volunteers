@@ -1,0 +1,515 @@
+<h1>Admit patient</h1>
+
+<form [formGroup]="form">
+  <div class="sidebar">
+    <div class="part">
+      <h3>Person</h3>
+      @if (selectedPerson) {
+      <p>{{ selectedPerson.name.full }}</p>
+      <p>{{ selectedPerson | personAddress }}</p>
+      <p>{{ selectedPerson | personNumber }}</p>
+      <p>{{ selectedPerson | personEmail }}</p>
+      } @else {
+      <p>-</p>
+      }
+    </div>
+    <div class="part">
+      <h3>Patient</h3>
+      <p>{{ form.value.species || '-' }}</p>
+    </div>
+    <div class="part">
+      <h3>Admission reasons</h3>
+      <p>{{ form.value.reasons?.split(',')?.join(', ') || '-' }}</p>
+    </div>
+    <div class="part">
+      @if (isRescue) {
+      <h3>Rescue details</h3>
+      <p>
+        {{ form.value.rescueName || '-' }}, {{ form.value.rescueNumber || '-'
+        }}, {{ form.value.rescueLocation || '-' }}
+      </p>
+      } @else {
+      <h3>Found at</h3>
+      <p>{{ form.value.foundAt || '-' }}</p>
+      @if (form.value.foundAt === 'Elsewhere') {
+      <p>{{ form.value.foundElsewhere || '-' }}</p>
+      } }
+    </div>
+    <div class="part">
+      <h3>Hospital location</h3>
+      <p>{{ form.value.initialLocation || '-' }}</p>
+    </div>
+    <div class="part">
+      <h3>Nest</h3>
+      @if (form.value.isNest === 'Y') {
+      <p>Yes, {{ form.value.count }} patients</p>
+      } @else {
+      <p>No</p>
+      }
+    </div>
+  </div>
+
+  <div class="questions">
+    <section [class.show]="sections.current === 'person'">
+      <h2 class="title">Person</h2>
+
+      <div class="question">
+        <p>Has this person visited us before?</p>
+
+        <div class="selector">
+          <div
+            class="selectable small"
+            [class.selected]="form.value.hasVisitedBefore === 'Y'"
+            (click)="form.controls.hasVisitedBefore.setValue('Y')"
+          >
+            <img src="images/reception/selected.svg" class="selected-img" />
+
+            <p>Yes</p>
+          </div>
+          <div
+            class="selectable small"
+            [class.selected]="form.value.hasVisitedBefore === 'N'"
+            (click)="form.controls.hasVisitedBefore.setValue('N')"
+          >
+            <img src="images/reception/selected.svg" class="selected-img" />
+
+            <p>No</p>
+          </div>
+        </div>
+
+        @if (form.value.hasVisitedBefore ==='N') {
+        <div class="margin-top">
+          <p>
+            Please give them the tablet, and ask them to fill in their details.
+          </p>
+          <p>
+            After completion, their details will show below for you to select.
+          </p>
+        </div>
+        @if (firstTimeAdmissions$ | async; as firstTimeAdmissions) { @if
+        (firstTimeAdmissions.loading && !firstTimeAdmissions.data?.results &&
+        !form.value.firstTimeAdmission) {
+        <div class="waiting">
+          <spinner></spinner>
+          <p>Refreshing data...</p>
+        </div>
+        } @else if (firstTimeAdmissions.error) {
+        <div class="error">Error occurred</div>
+        } @else if (firstTimeAdmissions.data) { @if
+        (firstTimeAdmissions.data.results.length === 0) {
+        <div class="waiting">
+          <spinner></spinner>
+          <p>Waiting for the form to be completed...</p>
+        </div>
+        } @else {
+        <div class="people-results">
+          @for (admission of firstTimeAdmissions.data.results; track
+          admission.entity.id) {
+          <div
+            class="people-result"
+            [class.selected]="form.value.firstTimeAdmission === admission.entity.id"
+            (click)="selectFirstTimeAdmission(admission)"
+          >
+            <img src="images/reception/selected.svg" class="selected-img" />
+
+            <p
+              class="people-result__name"
+              [innerHTML]="
+    admission.references[0].entity.name.full
+      | highlight: searchResultTerm
+  "
+            ></p>
+
+            <div class="people-result__address">
+              <img src="images/reception/home.svg" />
+              <span
+                [innerHTML]="
+      (admission.references[0].entity | personAddress)
+      | highlight: searchResultTerm
+    "
+              ></span>
+            </div>
+
+            <div class="people-result__number">
+              <img src="images/reception/phone.svg" />
+              <span
+                [innerHTML]="
+      (admission.references[0].entity | personNumber)
+    "
+              ></span>
+            </div>
+
+            <div class="people-result__email">
+              <img src="images/reception/email.svg" />
+              <span
+                [innerHTML]="
+      (admission.references[0].entity | personEmail)
+    "
+              ></span>
+            </div>
+          </div>
+          }
+        </div>
+        } } } } @else if (form.value.hasVisitedBefore ==='Y') {
+        <people-search
+          [showRecent]="false"
+          (onSelectPerson)="selectPerson($event)"
+        ></people-search>
+        }
+
+        <div class="next-back">
+          <button
+            class="button button--primary"
+            [class.show]="sections.allowNext"
+            (click)="next()"
+          >
+            Next
+          </button>
+          <button
+            class="button button--secondary"
+            [class.show]="sections.allowBack"
+            (click)="back()"
+          >
+            Back
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section [class.show]="sections.current === 'patient'">
+      <h2 class="title">Patient</h2>
+      <div class="question">
+        <p>What is the species of the patient being admitted?</p>
+
+        <div class="groups">
+          @for (group of speciesList; track group.group) {
+          <div class="group">
+            <h3>{{ group.group }}</h3>
+            <div class="selector">
+              @for (species of group.list; track species.image) {
+              <div
+                class="selectable"
+                [class.selected]="form.value.species === species.name"
+                (click)="selectSpecies(species.name)"
+              >
+                <img src="images/reception/selected.svg" class="selected-img" />
+                <img
+                  src="images/reception/species/{{ species.image }}.png"
+                  alt="{{ species.name }}"
+                />
+                <p>{{ species.display || species.name }}</p>
+              </div>
+              }
+            </div>
+          </div>
+          }
+        </div>
+        <div class="next-back">
+          <button
+            class="button button--primary"
+            [class.show]="sections.allowNext"
+            (click)="next()"
+          >
+            Next
+          </button>
+          <button
+            class="button button--secondary"
+            [class.show]="sections.allowBack"
+            (click)="back()"
+          >
+            Back
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section [class.show]="sections.current === 'reasons'">
+      <h2 class="title">Admission reasons</h2>
+      <div class="question">
+        <p>Why is this patient being admitted?</p>
+        <p>Multiple options can be selected if appropriate.</p>
+
+        <div class="selector">
+          @for (reason of admissionReasons; track reason.image) {
+          <div
+            class="selectable"
+            [class.selected]="isReasonSelected(reason.name)"
+            (click)="toggleReason(reason.name)"
+          >
+            <img src="images/reception/selected.svg" class="selected-img" />
+            <img
+              src="images/reception/admission-reasons/{{ reason.image }}.png"
+            />
+            <p>{{ reason.name }}</p>
+          </div>
+          }
+        </div>
+        <div class="next-back">
+          <button
+            class="button button--primary"
+            [class.show]="sections.allowNext"
+            (click)="next()"
+          >
+            Next
+          </button>
+          <button
+            class="button button--secondary"
+            [class.show]="sections.allowBack"
+            (click)="back()"
+          >
+            Back
+          </button>
+        </div>
+      </div>
+    </section>
+
+    @if (selectedPerson && isRescue) {
+    <section [class.show]="sections.current === 'foundAtRescue'">
+      <h2 class="title">Rescue details</h2>
+      <div class="question">
+        <p>Please provide the rescue details.</p>
+
+        <div class="field">
+          <label for="rescueName">Name</label>
+          <input
+            id="rescueName"
+            type="text"
+            formControlName="rescueName"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="field">
+          <label for="rescueNumber">Contact number</label>
+          <input
+            id="rescueNumber"
+            type="number"
+            formControlName="rescueNumber"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="field">
+          <label for="rescueLocation">Location</label>
+          <input
+            id="rescueLocation"
+            type="text"
+            formControlName="rescueLocation"
+            autocomplete="off"
+          />
+        </div>
+        <div class="next-back">
+          <button
+            class="button button--primary"
+            [class.show]="sections.allowNext"
+            (click)="next()"
+          >
+            Next
+          </button>
+          <button
+            class="button button--secondary"
+            [class.show]="sections.allowBack"
+            (click)="back()"
+          >
+            Back
+          </button>
+        </div>
+      </div>
+    </section>
+    } @else {
+    <section [class.show]="sections.current === 'foundAtRegular'">
+      <h2 class="title">Found at</h2>
+      <div class="question">
+        <p>Where was the patient found?</p>
+
+        <div class="selector">
+          <div
+            class="selectable"
+            [class.selected]="form.value.foundAt === 'Home'"
+            (click)="form.controls.foundAt.setValue('Home')"
+          >
+            <img src="images/reception/selected.svg" class="selected-img" />
+            <img src="images/reception/at-home.png" />
+            <p>
+              At their address @if (selectedPerson) {
+              <br />
+              <span class="their-address"
+                >{{ selectedPerson | personAddress }}</span
+              >
+              }
+            </p>
+          </div>
+          <div
+            class="selectable"
+            [class.selected]="form.value.foundAt === 'Elsewhere'"
+            (click)="form.controls.foundAt.setValue('Elsewhere')"
+          >
+            <img src="images/reception/selected.svg" class="selected-img" />
+            <img src="images/reception/elsewhere.png" />
+            <p>
+              Elsewhere
+              <br />
+              <span class="their-address"
+                >If found anywhere other than their home address</span
+              >
+            </p>
+          </div>
+        </div>
+
+        @if (form.value.foundAt === 'Elsewhere') {
+        <div class="margin-top">
+          <div class="field">
+            <label for="foundElsewhere">Where was the patient found at?</label>
+            <input
+              id="foundElsewhere"
+              type="text"
+              formControlName="foundElsewhere"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+        }
+        <div class="next-back">
+          <button
+            class="button button--primary"
+            [class.show]="sections.allowNext"
+            (click)="next()"
+          >
+            Next
+          </button>
+          <button
+            class="button button--secondary"
+            [class.show]="sections.allowBack"
+            (click)="back()"
+          >
+            Back
+          </button>
+        </div>
+      </div>
+    </section>
+    }
+
+    <section [class.show]="sections.current === 'initialLocation'">
+      <h2 class="title">Hospital location</h2>
+      <div class="question">
+        <p>Where are you putting the patient?</p>
+
+        @for (initialLocation of initialLocations; track initialLocation.value)
+        {
+        <div class="initial-locations">
+          <h3>{{ initialLocation.name }}</h3>
+          <div class="selector">
+            @for (option of initialLocation.list; track index; let index =
+            $index) {
+            <div
+              class="selectable small"
+              [class.selected]="form.value.initialLocation === (initialLocation.value + (index + 1))"
+              (click)="form.controls.initialLocation.setValue(initialLocation.value + (index + 1))"
+            >
+              <img src="images/reception/selected.svg" class="selected-img" />
+              <p>{{ initialLocation.value }} {{ index + 1 }}</p>
+            </div>
+            }
+          </div>
+        </div>
+        }
+        <div class="initial-locations">
+          <h3>Other</h3>
+          <div class="selector">
+            <div
+              class="selectable small"
+              [class.selected]="form.value.initialLocation === 'Other'"
+              (click)="form.controls.initialLocation.setValue('Other')"
+            >
+              <img src="images/reception/selected.svg" class="selected-img" />
+              <p>Other</p>
+            </div>
+          </div>
+        </div>
+        <div class="next-back">
+          <button
+            class="button button--primary"
+            [class.show]="sections.allowNext"
+            (click)="next()"
+          >
+            Next
+          </button>
+          <button
+            class="button button--secondary"
+            [class.show]="sections.allowBack"
+            (click)="back()"
+          >
+            Back
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section [class.show]="sections.current === 'nest'">
+      <h2 class="title">Nest</h2>
+      <div class="question">
+        <p>Is this a nest?</p>
+
+        <div class="selector">
+          <div
+            class="selectable small"
+            [class.selected]="form.value.isNest === 'Y'"
+            (click)="form.controls.isNest.setValue('Y')"
+          >
+            <img src="images/reception/selected.svg" class="selected-img" />
+
+            <p>Yes</p>
+          </div>
+          <div
+            class="selectable small"
+            [class.selected]="form.value.isNest === 'N'"
+            (click)="form.controls.isNest.setValue('N')"
+          >
+            <img src="images/reception/selected.svg" class="selected-img" />
+
+            <p>No</p>
+          </div>
+        </div>
+
+        @if (form.value.isNest === 'Y') {
+        <div class="margin-top">
+          <div class="field">
+            <label for="count">How many in the nest?</label>
+            <div class="hint"></div>
+            <input
+              id="count"
+              type="number"
+              formControlName="count"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+        }
+        <div class="next-back">
+          @if (admission$ | async; as admission) { @if (admission.loading) {
+          <spinner></spinner>
+          } @else if (admission.error) {
+          <div class="error">Error occurred</div>
+          } @else if (admission.success) {
+          <p>Success</p>
+          } @else {
+          <button
+            class="button button--primary"
+            [class.show]="sections.allowNext"
+            (click)="admitPatient()"
+          >
+            Admit patient
+          </button>
+          <button
+            class="button button--secondary"
+            [class.show]="sections.allowBack"
+            (click)="back()"
+          >
+            Back
+          </button>
+          } }
+        </div>
+      </div>
+    </section>
+  </div>
+</form>

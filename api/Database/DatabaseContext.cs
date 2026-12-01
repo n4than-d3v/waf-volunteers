@@ -10,6 +10,7 @@ using Api.Database.Entities.Hospital.Patients.Labs;
 using Api.Database.Entities.Hospital.Patients.Medications;
 using Api.Database.Entities.Hospital.Patients.Outcome;
 using Api.Database.Entities.Hospital.Patients.Prescriptions;
+using Api.Database.Entities.Hospital.Reception;
 using Api.Database.Entities.Hospital.Tasks;
 using Api.Database.Entities.Learning.Auxiliary;
 using Api.Database.Entities.Learning.Husbandry;
@@ -115,6 +116,10 @@ public class DatabaseContext : DbContext
     public DbSet<AuxDevPlanTask> AuxDevPlanTasks { get; set; }
     public DbSet<AuxDevPlanTaskWitness> AuxDevPlanTaskWitnesses { get; set; }
     public DbSet<HusbandryLearningCategory> HusbandryLearningCategories { get; set; }
+
+    // Reception
+    public DbSet<MerchandiseCategory> MerchandiseCategories { get; set; }
+    public DbSet<MerchandiseItem> MerchandiseItems { get; set; }
 
     public DatabaseContext(DbContextOptions<DatabaseContext> options)
         : base(options) { }

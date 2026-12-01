@@ -24,6 +24,11 @@ export const isClocking: CanActivateFn = () => {
   return tokenProvider.isClocking();
 };
 
+export const isReception: CanActivateFn = () => {
+  const tokenProvider = inject(TokenProvider);
+  return tokenProvider.isReception();
+};
+
 export const isBoards: CanActivateFn = () => {
   const tokenProvider = inject(TokenProvider);
   return tokenProvider.isBoards();

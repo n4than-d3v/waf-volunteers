@@ -1,0 +1,113 @@
+@if (dashboard$ | async; as dashboard) {
+<h1>Reception</h1>
+@if (dashboard.loading) {
+<spinner></spinner>
+} @else if (dashboard.error) {
+<div class="error">Error occurred</div>
+} @else if (dashboard.data) {
+<div class="sections">
+  <section>
+    <div class="section-header">
+      <h2>Admissions ({{ dashboard.data.admissions.total }})</h2>
+      <a [routerLink]="'../admission'" class="button button--primary"
+        >Admit patient</a
+      >
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <!-- <th>Time</th> -->
+          <!-- <th>Person</th> -->
+          <th>Reference</th>
+          <th>Species</th>
+          <th>Location</th>
+          <th>Admission reasons</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (admission of dashboard.data.admissions.results; track
+        admission.entity.id) {
+        <tr>
+          <!-- <td>{{ admission.entity.created_at | date: 'HH:mm' }}</td> -->
+          <!-- <td>{{ admission.references[0].entity.name.full }}</td> -->
+          <td>{{ admission.entity.c_id_number }}</td>
+          <td>{{ admission.entity.c_animal.join(', ') }}</td>
+          <td>{{ admission.entity.c_arrival_cage_pod.join(', ') }}</td>
+          <td>{{ admission.entity.c_reason_for_admission.join(', ') }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+  <section>
+    <div class="section-header">
+      <h2>Payments ({{ dashboard.data.payments.total }})</h2>
+      <a [routerLink]="'../payment'" class="button button--primary"
+        >Take payment</a
+      >
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Person</th>
+          <th>Type</th>
+          <th>Amount</th>
+          <th>Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (payment of dashboard.data.payments.results; track
+        payment.entity.id) {
+        <tr>
+          <td>{{ payment.references[0].entity.name.full }}</td>
+          <td>{{ payment.entity.c_payment_method.join(', ') }}</td>
+          @if (payment.entity.c_donation_amount !== null) {
+          <td>
+            {{ payment.entity.c_donation_amount.value | currency:
+            payment.entity.c_donation_amount.currency }}
+          </td>
+          <td>Donation</td>
+          } @else if (payment.entity.c_merchandise_amount !== null) {
+          <td>
+            {{ payment.entity.c_merchandise_amount.value | currency:
+            payment.entity.c_merchandise_amount.currency }}
+          </td>
+          <td>Merchandise</td>
+          } @else {
+          <td>N/A</td>
+          }
+        </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+  <section>
+    <div class="section-header">
+      <h2>Rescues (0)</h2>
+      <button class="button button--primary">Request rescue</button>
+    </div>
+    <table>
+      <thead>
+        <tr></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</div>
+} }
+
+<!--
+
+Need some way to differentiate between 1st time visitors
+
+1st time use the tablet which creates an admission
+then reception just UPDATES the existing record
+^ we can do this as a "waiting..." screen
+^ ask on "admit patient" if 1st time visit, if so wait for person
+^ if not 1st time, ask for person
+
+Whereas non-1st-time people won't use the tablet
+so reception CREATES a new record
+^ when listing people, show today's admissions people as quick select
+
+-->

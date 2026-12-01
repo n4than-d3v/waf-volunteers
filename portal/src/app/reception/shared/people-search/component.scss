@@ -1,0 +1,159 @@
+.people-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+
+  .people-result {
+    padding: 0.35rem 0.5rem;
+    border: solid 2px rgb(203, 203, 203);
+    background-color: rgb(243, 243, 243);
+    cursor: pointer;
+    position: relative;
+    min-width: 20rem;
+    max-width: 20rem;
+    display: flex;
+    flex-direction: column;
+
+    &:hover,
+    &.selected {
+      background-color: rgb(223, 223, 223);
+    }
+
+    .selected-img {
+      display: none;
+      max-width: 2rem;
+      position: absolute;
+      top: -0.3rem;
+      right: -0.3rem;
+    }
+
+    &.selected {
+      border-color: var(--theme-color-4);
+      border-width: 5px;
+
+      .selected-img {
+        display: block;
+      }
+
+      .people-result__name {
+        font-weight: bold;
+      }
+    }
+
+    .person-name {
+      display: flex;
+      align-items: center;
+      gap: 0.275rem;
+    }
+
+    .people-result__name {
+      font-size: 14pt;
+    }
+
+    .people-result__address,
+    .people-result__number,
+    .people-result__email {
+      padding-top: 0.25rem;
+      display: flex;
+      gap: 0.25rem;
+      align-items: flex-start;
+
+      img {
+        max-width: 1rem;
+        padding-top: 0.125rem;
+      }
+
+      span {
+        font-size: 11pt;
+        color: rgb(54, 54, 54);
+        display: block;
+        max-width: 15rem;
+      }
+    }
+
+    .people-result__email {
+      overflow-wrap: anywhere;
+      flex-grow: 1;
+    }
+  }
+}
+
+.gdpr-warning {
+  display: flex;
+  gap: 1rem;
+  padding: 0.5rem;
+  border-left: solid 5px #2a327a;
+  background-color: #c5cbff;
+  margin-top: 0.5rem;
+  max-width: max-content;
+
+  h3 {
+    color: #2a327a;
+    font-size: 14pt;
+  }
+
+  img {
+    max-width: 3rem;
+    max-height: 3rem;
+  }
+
+  p {
+    font-size: 11pt;
+    max-width: 35rem;
+  }
+}
+
+.rescuer {
+  font-size: 9pt;
+  background-color: rgb(249, 255, 229);
+  border: solid 1px var(--theme-color-6);
+  color: var(--theme-color-6);
+  font-weight: bold;
+  padding: 0.05rem 0.25rem;
+  max-width: max-content;
+}
+
+:host ::ng-deep mark {
+  background-color: rgb(35, 73, 186, 0.1);
+  color: rgb(28, 70, 195);
+}
+
+.no-results {
+  margin-top: 1rem;
+  margin-bottom: 0rem;
+}
+
+.margin-top {
+  margin-top: 0.75rem;
+}
+
+.recent {
+  margin-top: 0.75rem;
+}
+
+.interactions {
+  display: flex;
+  flex-direction: column;
+  margin-top: 1rem;
+
+  .admission,
+  .payment {
+    font-size: 11pt;
+    color: black;
+    padding: 0.125rem 0.25rem;
+
+    strong {
+      padding-right: 0.125rem;
+      font-weight: normal;
+    }
+  }
+
+  .admission {
+    background-color: rgb(255, 255, 220);
+  }
+
+  .payment {
+    background-color: rgb(215, 255, 215);
+  }
+}

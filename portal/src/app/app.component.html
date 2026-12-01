@@ -71,7 +71,8 @@
         router.url.includes("/forgot-password") ||
         router.url.includes("/reset-password") ||
         router.url.includes("/clocking/dashboard") ||
-        router.url.includes("/boards")
+        router.url.includes("/boards") ||
+        router.url.includes("/reception")
       )
     ) {
       @if (profile$ | async; as profile) {

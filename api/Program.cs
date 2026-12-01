@@ -1,4 +1,5 @@
 using Api.Database;
+using Api.Services;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 
@@ -54,6 +55,15 @@ _ = Task.Run(async () =>
     using var scope = app.Services.CreateScope();
     var context = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
     await context.SetupHospitalReferenceData();
+    try
+    {
+        var wooCommerceSyncService = scope.ServiceProvider.GetRequiredService<IWooCommerceSyncService>();
+        await wooCommerceSyncService.SyncAsync();
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Error during WooCommerce sync: {ex.Message}");
+    }
 });
 
 UseSwagger(app);

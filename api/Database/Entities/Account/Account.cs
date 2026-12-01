@@ -211,6 +211,7 @@ public enum AccountRoles
     APP_ADMIN = 2048,
     APP_CLOCKING = 4096,
     APP_BOARDS = 8192,
+    APP_RECEPTION = 65536,
 
     CLOCKING_REGULAR = 32768
 }

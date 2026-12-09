@@ -92,7 +92,7 @@ public class TakePaymentHandlerTests
     private static TakePayment.Payment Payment(
         string method,
         decimal value,
-        string? receipt = null)
+        int? receipt = null)
     {
         return new TakePayment.Payment
         {
@@ -136,7 +136,7 @@ public class TakePaymentHandlerTests
         var request = CreateRequest(
             payments:
             [
-                Payment("Card", 10m, "12345"),
+                Payment("Card", 10m, 12345),
                 Payment("Cash", 5m)
             ]);
 
@@ -164,7 +164,7 @@ public class TakePaymentHandlerTests
     {
         var request = CreateRequest(
             [Purchase(1)],
-            [Payment("Card", 10m, "12345")]);
+            [Payment("Card", 10m, 12345)]);
 
         await Execute(request);
 
@@ -183,7 +183,7 @@ public class TakePaymentHandlerTests
     {
         var request = CreateRequest(
             [Purchase(1)],
-            [Payment("Card", 7m, "12345")]);
+            [Payment("Card", 7m, 12345)]);
 
         await Execute(request);
 
@@ -206,7 +206,7 @@ public class TakePaymentHandlerTests
     {
         var request = CreateRequest(
             [Purchase(1)],
-            [Payment("Card", 15m, "12345")]);
+            [Payment("Card", 15m, 12345)]);
 
         await Execute(request);
 
@@ -230,7 +230,7 @@ public class TakePaymentHandlerTests
         var request = CreateRequest(
             [Purchase(1)],
             [
-                Payment("Card", 7m, "12345"),
+                Payment("Card", 7m, 12345),
                 Payment("Cash", 7m)
             ]);
 
@@ -262,7 +262,7 @@ public class TakePaymentHandlerTests
         var request = CreateRequest(
             [Purchase(1)],
             [
-                Payment("Card", 15m, "12345"),
+                Payment("Card", 15m, 12345),
                 Payment("Cash", 5m)
             ]);
 
@@ -292,9 +292,9 @@ public class TakePaymentHandlerTests
             [Purchase(1)],
             [
                 Payment("Cash", 2m),
-                Payment("Card", 3m, "12345"),
+                Payment("Card", 3m, 12345),
                 Payment("Cash", 5m),
-                Payment("Card", 4m, "67890")
+                Payment("Card", 4m, 67890)
             ]);
 
         await Execute(request);
@@ -334,7 +334,7 @@ public class TakePaymentHandlerTests
                 Purchase(2, 1)  // £5 jam
             ],
             [
-                Payment("Card", 15m, "12345"),
+                Payment("Card", 15m, 12345),
                 Payment("Cash", 15m)
             ]);
 
@@ -367,7 +367,7 @@ public class TakePaymentHandlerTests
                 Purchase(2, 2),
                 Purchase(3, 1)
             ],
-            [Payment("Card", 50m, "12345")]);
+            [Payment("Card", 50m, 12345)]);
 
         await Execute(request);
 
@@ -389,18 +389,18 @@ public class TakePaymentHandlerTests
     public async Task CardPayment_IncludesReceiptNumber()
     {
         var request = CreateRequest(
-            payments: [Payment("Card", 10m, "CARD123")]);
+            payments: [Payment("Card", 10m, 123)]);
 
         await Execute(request);
 
-        _commands[0].c_txn_number.Should().Be("CARD123");
+        _commands[0].c_txn_number.Should().Be("123");
     }
 
     [Fact]
     public async Task CashPayment_DoesNotIncludeReceiptNumber()
     {
         var request = CreateRequest(
-            payments: [Payment("Cash", 10m, "CASH123")]);
+            payments: [Payment("Cash", 10m, 123)]);
 
         await Execute(request);
 

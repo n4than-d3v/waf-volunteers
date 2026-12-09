@@ -183,7 +183,18 @@ export enum AdmitPatientFoundAt {
   Elsewhere = 2,
 }
 
-export interface TakePaymentCommand {}
+export interface TakePaymentCommand {
+  personId: number;
+  merchandise: {
+    id: number;
+    quantity: number;
+  }[];
+  payments: {
+    paymentMethod: 'Cash' | 'Card';
+    value: number;
+    receiptNumber: number | null;
+  }[];
+}
 
 export const initialReceptionState: ReceptionState = {
   dashboard: {

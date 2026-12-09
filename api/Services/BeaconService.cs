@@ -17,8 +17,10 @@ public interface IBeaconService
     Task<BeaconSearchPeopleResults> SearchPeople(string text);
     Task UpdatePatientDispositionAsync(int id, BeaconDisposition disposition);
     Task UpdatePatientReferenceAsync(int id, string reference);
+    Task UpdatePatientSpeciesAsync(int id, string species);
     Task<bool> AdmitPatient(AdmitPatientCommand command);
     Task<bool> AdmitFirstTimePatient(int id, AdmitPatientCommand command);
+    Task<bool> TakePayment(TakePaymentCommand command);
 }
 
 public partial class BeaconService : IBeaconService
@@ -111,23 +113,21 @@ public partial class BeaconService : IBeaconService
         return allResults;
     }
 
+    public async Task<bool> TakePayment(TakePaymentCommand command)
+    {
+        var response = await _client.PostAsJsonAsync($"entity/c_reception_payments", command);
+        return response.IsSuccessStatusCode;
+    }
+
     public async Task<bool> AdmitPatient(AdmitPatientCommand command)
     {
         var response = await _client.PostAsJsonAsync($"entity/c_patient_admissions", command);
-
-        var json = await response.Content.ReadAsStringAsync();
-        Console.WriteLine(json);
-
         return response.IsSuccessStatusCode;
     }
 
     public async Task<bool> AdmitFirstTimePatient(int id, AdmitPatientCommand command)
     {
         var response = await _client.PatchAsJsonAsync($"entity/c_patient_admissions/{id}", command);
-
-        var json = await response.Content.ReadAsStringAsync();
-        Console.WriteLine(json);
-
         return response.IsSuccessStatusCode;
     }
 
@@ -246,6 +246,24 @@ public partial class BeaconService : IBeaconService
             await _client.PatchAsJsonAsync($"entity/c_patient_admissions/{id}", new
             {
                 c_id_number = reference
+            });
+        }
+        catch
+        {
+        }
+    }
+
+    public async Task UpdatePatientSpeciesAsync(int id, string species)
+    {
+#if DEBUG
+        return;
+#endif
+
+        try
+        {
+            await _client.PatchAsJsonAsync($"entity/c_patient_admissions/{id}", new
+            {
+                c_specific_animal = species
             });
         }
         catch

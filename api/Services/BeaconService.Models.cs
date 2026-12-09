@@ -242,6 +242,26 @@ public partial class BeaconService
 
     #region Payments
 
+    public class TakePaymentCommand
+    {
+        public List<int> c_person { get; set; }
+        public DateTime c_payment_date { get; set; }
+        public string[] c_payment_method { get; set; }
+        public Currency c_donation_amount { get; set; }
+        public string? c_txn_number { get; set; }
+        public string c_merchandise_list_items_or_supplement_purchased { get; set; }
+        public Currency c_merchandise_amount { get; set; }
+
+        public class Currency(decimal value)
+        {
+            public decimal value { get; set; } = value;
+            public string currency { get; set; } = "GBP";
+            public decimal base_value { get; set; } = value;
+
+            public Currency() : this(0) { }
+        }
+    }
+
     public class BeaconReceptionPaymentsFilterResults
     {
         public int total { get; set; }

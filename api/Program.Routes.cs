@@ -20,11 +20,11 @@ using Api.Handlers.Hospital.Patients.Prescriptions.Instructions;
 using Api.Handlers.Hospital.Patients.Prescriptions.Medications;
 using Api.Handlers.Hospital.Patients.Rechecks;
 using Api.Handlers.Hospital.PatientTypes;
-using Api.Handlers.Hospital.Reception.Merchandise;
 using Api.Handlers.Hospital.Reports;
 using Api.Handlers.Hospital.Tasks;
 using Api.Handlers.Hospital.Tasks.Concerns;
 using Api.Handlers.Hospital.Tasks.Concerns.Reasons;
+using Api.Handlers.Hospital.Reception;
 using Api.Handlers.Learning.Auxiliary;
 using Api.Handlers.Learning.Husbandry;
 using Api.Handlers.Notices;
@@ -110,6 +110,14 @@ public partial class Program
                 (IMediator mediator, AdmitPatient request) => mediator.Send(request)
             )
             .AddNote("Reception admits patient")
+            .RequireAuthorization(receptionPolicy);
+
+        apiReception
+            .MapPost(
+                "/take-payment",
+                (IMediator mediator, TakePayment request) => mediator.Send(request)
+            )
+            .AddNote("Reception takes payment")
             .RequireAuthorization(receptionPolicy);
     }
 

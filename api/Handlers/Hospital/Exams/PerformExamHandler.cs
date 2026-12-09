@@ -64,11 +64,13 @@ public class PerformExamHandler : IRequestHandler<PerformExam, IResult>
 {
     private readonly IDatabaseRepository _repository;
     private readonly IUserContext _userContext;
+    private readonly IBeaconService _beaconService;
 
-    public PerformExamHandler(IDatabaseRepository repository, IUserContext userContext)
+    public PerformExamHandler(IDatabaseRepository repository, IUserContext userContext, IBeaconService beaconService)
     {
         _repository = repository;
         _userContext = userContext;
+        _beaconService = beaconService;
     }
 
     public async Task<IResult> Handle(PerformExam request, CancellationToken cancellationToken)
@@ -217,6 +219,8 @@ public class PerformExamHandler : IRequestHandler<PerformExam, IResult>
         }
 
         await _repository.SaveChangesAsync();
+
+        await _beaconService.UpdatePatientSpeciesAsync(patient.BeaconId, species.Name);
 
         return Results.Created();
     }

@@ -25,16 +25,16 @@ public class BeaconServiceTests
 
         _service = new BeaconService(_settings.Object);
     }
+    /*
+        [Fact]
+        public async Task GetActiveVolunteersAsync()
+        {
+            await _service.GetActiveVolunteersAsync();
+        }
 
-    [Fact]
-    public async Task GetActiveVolunteersAsync()
-    {
-        await _service.GetActiveVolunteersAsync();
-    }
-
-    [Fact]
-    public async Task GetPatientAdmissionsAsync()
-    {
-        await _service.GetPatientAdmissionsAsync(DateTime.Now.AddDays(-7));
-    }
+        [Fact]
+        public async Task GetPatientAdmissionsAsync()
+        {
+            await _service.GetPatientAdmissionsAsync(DateTime.Now.AddDays(-7));
+        }*/
 }

@@ -3,6 +3,7 @@ using Api.Database.Entities.Hospital.Patients;
 using Api.Database.Entities.Hospital.Patients.Exams;
 using Api.Database.Entities.Hospital.Patients.Husbandry;
 using Api.Handlers.Hospital.Patients.Notes;
+using Api.Services;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -43,11 +44,13 @@ public class UpdatePatientBasicDetailsHandler : IRequestHandler<UpdatePatientBas
 {
     private readonly IDatabaseRepository _repository;
     private readonly IMediator _mediator;
+    private readonly IBeaconService _beaconService;
 
-    public UpdatePatientBasicDetailsHandler(IDatabaseRepository repository, IMediator mediator)
+    public UpdatePatientBasicDetailsHandler(IDatabaseRepository repository, IMediator mediator, IBeaconService beaconService)
     {
         _repository = repository;
         _mediator = mediator;
+        _beaconService = beaconService;
     }
 
     public async Task<IResult> Handle(UpdatePatientBasicDetails request, CancellationToken cancellationToken)
@@ -69,6 +72,8 @@ public class UpdatePatientBasicDetailsHandler : IRequestHandler<UpdatePatientBas
                 PatientId = request.PatientId,
                 Comments = $"Species updated from {patient.Species.Name} to {species.Name}"
             }, cancellationToken);
+
+            await _beaconService.UpdatePatientSpeciesAsync(patient.BeaconId, species.Name);
         }
 
         if (patient.SpeciesVariant != null

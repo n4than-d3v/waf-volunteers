@@ -22,6 +22,9 @@ import {
   getMerchandise,
   getMerchandiseSuccess,
   getMerchandiseFailure,
+  takePayment,
+  takePaymentSuccess,
+  takePaymentFailure,
 } from './actions';
 import {
   FirstTimePatientAdmissions,
@@ -121,6 +124,28 @@ export class ReceptionEffects {
   admitPatientSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(admitPatientSuccess),
+      switchMap((_) => {
+        this.router.navigateByUrl('/reception');
+        return of(getReceptionDashboard());
+      }),
+    ),
+  );
+
+  takePayment$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(takePayment),
+      switchMap((action) =>
+        this.http.post(`reception/take-payment`, action.payment).pipe(
+          map(() => takePaymentSuccess()),
+          catchError(() => of(takePaymentFailure())),
+        ),
+      ),
+    ),
+  );
+
+  takePaymentSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(takePaymentSuccess),
       switchMap((_) => {
         this.router.navigateByUrl('/reception');
         return of(getReceptionDashboard());

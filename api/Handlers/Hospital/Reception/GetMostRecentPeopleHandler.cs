@@ -3,7 +3,7 @@ using Api.Services;
 using MediatR;
 using static Api.Services.BeaconService;
 
-namespace Api.Handlers.Hospital.Admission;
+namespace Api.Handlers.Hospital.Reception;
 
 public class GetMostRecentPeople : IRequest<IResult>
 {

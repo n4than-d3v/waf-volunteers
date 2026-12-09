@@ -40,7 +40,7 @@
       <p>{{ form.value.initialLocation || '-' }}</p>
     </div>
     <div class="part">
-      <h3>Nest</h3>
+      <h3>Multiple</h3>
       @if (form.value.isNest === 'Y') {
       <p>Yes, {{ form.value.count }} patients</p>
       } @else {
@@ -446,9 +446,11 @@
     </section>
 
     <section [class.show]="sections.current === 'nest'">
-      <h2 class="title">Nest</h2>
+      <h2 class="title">Multiple</h2>
       <div class="question">
-        <p>Is this a nest?</p>
+        <p>
+          Are multiple patients being admitted by this person? (e.g. a nest)
+        </p>
 
         <div class="selector">
           <div
@@ -474,7 +476,7 @@
         @if (form.value.isNest === 'Y') {
         <div class="margin-top">
           <div class="field">
-            <label for="count">How many in the nest?</label>
+            <label for="count">How many patients are there?</label>
             <div class="hint"></div>
             <input
               id="count"
@@ -498,7 +500,7 @@
             [class.show]="sections.allowNext"
             (click)="admitPatient()"
           >
-            Admit patient
+            Save
           </button>
           <button
             class="button button--secondary"

@@ -144,12 +144,8 @@ recentPeople.data.results.length)) {
       } @for (payment of person.payments; track payment.id) {
       <p class="payment">
         <strong class="time">[{{ payment.created_at | date: 'HH:mm' }}]</strong>
-        @if (payment.c_donation_amount !== null) { Paid {{
-        payment.c_donation_amount.value | currency:
-        payment.c_donation_amount.currency }} } @else if
-        (payment.c_merchandise_amount !== null) { Paid {{
-        payment.c_merchandise_amount.value | currency:
-        payment.c_merchandise_amount.currency }} } {{
+        Paid {{ (payment.c_donation_amount?.value || 0) +
+        (payment.c_merchandise_amount?.value || 0) | currency: 'GBP' }} {{
         payment.c_payment_method.join(', ') === 'Card' ? 'by card' : 'in cash'
         }}
       </p>

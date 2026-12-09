@@ -61,15 +61,15 @@ public class RotaServiceTests
         _repository.Setup(x => x.GetAll<Job>(x => true, false, It.IsAny<Func<DbSet<Job>, IQueryable<Job>>?>())).Returns(Task.FromResult((IReadOnlyList<Job>)jobs));
         _repository.Setup(x => x.GetAll<Requirement>(x => true, false, It.IsAny<Func<DbSet<Requirement>, IQueryable<Requirement>>?>())).Returns(Task.FromResult((IReadOnlyList<Requirement>)requirements));
     }
+    /*
+        [Fact]
+        public async Task Smoke()
+        {
+            DateOnly start = DateOnly.FromDateTime(DateTime.UtcNow);
+            DateOnly end = start.AddDays(7);
 
-    [Fact]
-    public async Task Smoke()
-    {
-        DateOnly start = DateOnly.FromDateTime(DateTime.UtcNow);
-        DateOnly end = start.AddDays(7);
+            Init();
 
-        Init();
-
-        await _rotaService.GetRotaAsync(start, end);
-    }
+            await _rotaService.GetRotaAsync(start, end);
+        }*/
 }

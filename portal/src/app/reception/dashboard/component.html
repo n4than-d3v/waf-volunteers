@@ -51,8 +51,8 @@
         <tr>
           <th>Person</th>
           <th>Type</th>
-          <th>Amount</th>
-          <th>Reason</th>
+          <th>Donation</th>
+          <th>Merchandise</th>
         </tr>
       </thead>
       <tbody>
@@ -61,20 +61,22 @@
         <tr>
           <td>{{ payment.references[0].entity.name.full }}</td>
           <td>{{ payment.entity.c_payment_method.join(', ') }}</td>
-          @if (payment.entity.c_donation_amount !== null) {
+          @if (payment.entity.c_donation_amount !== null &&
+          payment.entity.c_donation_amount.value) {
           <td>
             {{ payment.entity.c_donation_amount.value | currency:
             payment.entity.c_donation_amount.currency }}
           </td>
-          <td>Donation</td>
-          } @else if (payment.entity.c_merchandise_amount !== null) {
+          } @else {
+          <td></td>
+          } @if (!!payment.entity.c_merchandise_amount &&
+          payment.entity.c_merchandise_amount.value) {
           <td>
             {{ payment.entity.c_merchandise_amount.value | currency:
             payment.entity.c_merchandise_amount.currency }}
           </td>
-          <td>Merchandise</td>
           } @else {
-          <td>N/A</td>
+          <td></td>
           }
         </tr>
         }

@@ -216,6 +216,7 @@ section {
       }
 
       img {
+        min-width: 10rem;
         max-width: 10rem;
         max-height: 10rem;
       }
@@ -260,5 +261,107 @@ section {
         }
       }
     }
+  }
+}
+
+.merch-summary {
+  max-width: 75rem;
+  margin-top: 2rem;
+
+  tfoot th {
+    font-size: 18pt;
+  }
+}
+
+table {
+  thead th,
+  tfoot th {
+    background-color: var(--theme-color-1);
+  }
+}
+
+.currency-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+table input,
+table select {
+  max-width: 10ch;
+}
+
+.payments {
+  max-width: max-content;
+}
+
+table .buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  button {
+    font-size: 16pt;
+    min-width: 3rem;
+  }
+}
+
+section {
+  display: none;
+
+  &.show {
+    display: block;
+  }
+}
+
+.next-back {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.container {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 0.75rem;
+
+  .sidebar {
+    flex-basis: 20%;
+    background-color: rgb(224, 224, 224);
+    padding: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    .part {
+      background-color: rgb(255, 255, 255);
+      border: solid 3px var(--theme-color-6);
+
+      h3 {
+        color: black;
+        font-weight: normal;
+        font-size: 13pt;
+        padding-left: 0.25rem;
+        margin-bottom: 0.25rem;
+        background-color: var(--theme-color-6);
+        color: white;
+      }
+
+      p {
+        font-size: 12pt;
+        font-weight: bold;
+        padding: 0rem 0.5rem;
+        color: var(--theme-primary);
+      }
+
+      p:last-child {
+        margin-bottom: 0.25rem;
+      }
+    }
+  }
+
+  .questions {
+    flex-basis: 80%;
   }
 }

@@ -35,13 +35,15 @@
     </div>
     <div class="part">
       <h3>Payment details</h3>
-      @if (addedPayments) { @for (payment of addedPayments | keyvalue; track
-      payment.key) {
+      @if (addedPayments && addedPayments | paymentTotal) { @for (payment of
+      addedPayments | keyvalue; track payment.key) {
       <p>
         {{ payment.value.type }} {{ payment.value.amount | currency: 'GBP' }}
         @if (payment.value.type === 'Card') { (#{{payment.value.txn }}) }
       </p>
-      } }
+      } } @else {
+      <p>-</p>
+      }
     </div>
   </div>
   <div class="questions">

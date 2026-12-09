@@ -151,10 +151,12 @@
           }
         </div>
         } } } } @else if (form.value.hasVisitedBefore ==='Y') {
-        <people-search
-          [showRecent]="false"
-          (onSelectPerson)="selectPerson($event)"
-        ></people-search>
+        <div class="margin-top">
+          <people-search
+            [showRecent]="false"
+            (onSelectPerson)="selectPerson($event)"
+          ></people-search>
+        </div>
         }
 
         <div class="next-back">

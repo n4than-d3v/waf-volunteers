@@ -279,7 +279,7 @@ public partial class BeaconService
             public DateTime created_at { get; set; }
 
             public List<int> c_person { get; set; }
-            public DateTime c_payment_date { get; set; }
+            public DateTime? c_payment_date { get; set; }
             public string[] c_payment_method { get; set; }
             public Currency c_donation_amount { get; set; }
             public string? c_txn_number { get; set; }

@@ -19,6 +19,11 @@ export const selectReceptionFirstTimeAdmissions = createSelector(
   (state) => state.firstTimeAdmissions,
 );
 
+export const selectReceptionFirstTimePayments = createSelector(
+  selectReceptionState,
+  (state) => state.firstTimePayments,
+);
+
 export const selectReceptionAdmission = createSelector(
   selectReceptionState,
   (state) => state.admission,

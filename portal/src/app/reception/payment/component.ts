@@ -1,4 +1,10 @@
-import { Component, OnInit, Pipe, PipeTransform } from '@angular/core';
+import {
+  Component,
+  OnDestroy,
+  OnInit,
+  Pipe,
+  PipeTransform,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SpinnerComponent } from '../../shared/spinner/component';
 import {
@@ -8,8 +14,10 @@ import {
   KeyValuePipe,
 } from '@angular/common';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
+import { Observable, Subscription, timer } from 'rxjs';
 import {
+  FirstTimeReceptionPayment,
+  FirstTimeReceptionPayments,
   MerchandiseCategory,
   MerchandiseItem,
   SearchPeopleResultEntity,
@@ -18,10 +26,16 @@ import {
 } from '../state';
 import {
   selectReceptionDashboard,
+  selectReceptionFirstTimePayments,
   selectReceptionMerchandise,
   selectReceptionPayment,
 } from '../selectors';
-import { getMerchandise, getReceptionDashboard, takePayment } from '../actions';
+import {
+  getFirstTimeReceptionPayments,
+  getMerchandise,
+  getReceptionDashboard,
+  takePayment,
+} from '../actions';
 import {
   PeopleSearchComponent,
   PersonAddressPipe,
@@ -91,17 +105,22 @@ export class MerchTotalPipe implements PipeTransform {
     PersonEmailPipe,
   ],
 })
-export class ReceptionPaymentComponent implements OnInit {
+export class ReceptionPaymentComponent implements OnInit, OnDestroy {
   merchandisePurchased: 'Y' | 'N' | null = null;
 
+  hasVisitedBefore: 'Y' | 'N' | null = 'Y';
   selectedPerson: SearchPeopleResultEntity | null = null;
   selectedMerchandise: SelectedMerchandise = {};
   addedPayments: AddedPayments = {};
+  firstTimePayment: number | null = null;
 
   hoveredCategory: MerchandiseCategory | null = null;
 
   payment$: Observable<Wrapper<TakePaymentCommand>>;
   merchandise$: Observable<Wrapper<MerchandiseCategory[]>>;
+  firstTimePayments$: Observable<Wrapper<FirstTimeReceptionPayments>>;
+
+  firstTimeSubscription: Subscription | null = null;
 
   showPerson = true;
   showMerchandise = false;
@@ -110,15 +129,31 @@ export class ReceptionPaymentComponent implements OnInit {
   constructor(private store: Store) {
     this.payment$ = this.store.select(selectReceptionPayment);
     this.merchandise$ = this.store.select(selectReceptionMerchandise);
+    this.firstTimePayments$ = this.store.select(
+      selectReceptionFirstTimePayments,
+    );
   }
 
   ngOnInit() {
     this.store.dispatch(getMerchandise());
+    this.firstTimeSubscription = timer(0, 10_000).subscribe((_) => {
+      this.store.dispatch(getFirstTimeReceptionPayments());
+    });
     this.addPayment();
   }
 
+  ngOnDestroy() {
+    this.firstTimeSubscription?.unsubscribe();
+  }
+
   selectPerson(person: SearchPeopleResultEntity) {
+    this.firstTimePayment = null;
     this.selectedPerson = person;
+  }
+
+  selectFirstTimePayment(payment: FirstTimeReceptionPayment) {
+    this.firstTimePayment = payment.entity.id;
+    this.selectedPerson = payment.references[0].entity;
   }
 
   minusOneMerch(item: MerchandiseItem) {
@@ -221,6 +256,9 @@ export class ReceptionPaymentComponent implements OnInit {
     this.store.dispatch(
       takePayment({
         payment: {
+          hasVisitedBefore: this.hasVisitedBefore === 'Y',
+          firstTimePaymentId:
+            this.hasVisitedBefore === 'Y' ? this.firstTimePayment : null,
           personId: this.selectedPerson?.id!,
           merchandise: Object.keys(this.selectedMerchandise)
             .map((key) => this.selectedMerchandise[Number(key)])

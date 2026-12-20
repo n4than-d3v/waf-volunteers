@@ -2,6 +2,7 @@ import { createAction, props } from '@ngrx/store';
 import {
   AdmitPatientCommand,
   FirstTimePatientAdmissions,
+  FirstTimeReceptionPayments,
   RecentPeopleResults,
   ReceptionDashboard,
   SearchPeopleResults,
@@ -58,6 +59,17 @@ export const getFirstTimePatientAdmissionsSuccess = createAction(
 );
 export const getFirstTimePatientAdmissionsFailure = createAction(
   '[Reception] Get first time patient admissions: Failure',
+);
+
+export const getFirstTimeReceptionPayments = createAction(
+  '[Reception] Get first time reception payments',
+);
+export const getFirstTimeReceptionPaymentsSuccess = createAction(
+  '[Reception] Get first time reception payments: Success',
+  props<{ payments: FirstTimeReceptionPayments }>(),
+);
+export const getFirstTimeReceptionPaymentsFailure = createAction(
+  '[Reception] Get first time reception payments: Failure',
 );
 
 export const admitPatient = createAction(

@@ -9,6 +9,9 @@ namespace Api.Handlers.Hospital.Reception;
 
 public class TakePayment : IRequest<IResult>
 {
+    public bool HasVisitedBefore { get; set; }
+    public int FirstTimePaymentId { get; set; }
+
     public int PersonId { get; set; }
     public List<Purchase> Merchandise { get; set; }
     public List<Payment> Payments { get; set; }
@@ -40,6 +43,8 @@ public class TakePaymentHandler : IRequestHandler<TakePayment, IResult>
 
     public async Task<IResult> Handle(TakePayment request, CancellationToken cancellationToken)
     {
+        bool success = false;
+
         var merchandise = await _repository.GetAll<MerchandiseItem>(
             x => true,
             tracking: false
@@ -81,8 +86,10 @@ public class TakePaymentHandler : IRequestHandler<TakePayment, IResult>
             return description;
         }
 
-        foreach (var payment in request.Payments)
+        for (int i = 0; i < request.Payments.Count; i++)
         {
+            var payment = request.Payments[i];
+
             // Allocate payment between merchandise and donation
             var merchandiseAmount = Math.Min(payment.Value, remainingMerchandise);
             var donationAmount = payment.Value - merchandiseAmount;
@@ -106,9 +113,17 @@ public class TakePaymentHandler : IRequestHandler<TakePayment, IResult>
                 c_donation_amount = new TakePaymentCommand.Currency(donationAmount)
             };
 
-            await _beaconService.TakePayment(command);
+            if (request.HasVisitedBefore || i != 0)
+            {
+                success = await _beaconService.TakePayment(command);
+            }
+            else
+            {
+                success = await _beaconService.TakeFirstTimePayment(request.FirstTimePaymentId, command);
+            }
         }
 
-        return Results.Ok();
+        if (success) return Results.NoContent();
+        return Results.BadRequest();
     }
 }

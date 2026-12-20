@@ -365,3 +365,93 @@ section {
     flex-basis: 80%;
   }
 }
+
+.waiting {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2rem;
+
+  p {
+    font-size: 12pt;
+    color: var(--theme-primary);
+  }
+}
+
+.people-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+
+  .people-result {
+    padding: 0.35rem 0.5rem;
+    border: solid 2px rgb(203, 203, 203);
+    background-color: rgb(243, 243, 243);
+    cursor: pointer;
+    position: relative;
+    min-width: 20rem;
+    max-width: 20rem;
+
+    &:hover,
+    &.selected {
+      background-color: rgb(223, 223, 223);
+    }
+
+    .selected-img {
+      display: none;
+      max-width: 2rem;
+      position: absolute;
+      top: -0.3rem;
+      right: -0.3rem;
+    }
+
+    &.selected {
+      border-color: var(--theme-color-4);
+      border-width: 5px;
+
+      .selected-img {
+        display: block;
+      }
+
+      .people-result__name {
+        font-weight: bold;
+      }
+    }
+
+    .person-name {
+      display: flex;
+      align-items: center;
+      gap: 0.275rem;
+    }
+
+    .people-result__name {
+      font-size: 14pt;
+    }
+
+    .people-result__address,
+    .people-result__number,
+    .people-result__email {
+      padding-top: 0.25rem;
+      display: flex;
+      gap: 0.25rem;
+      align-items: flex-start;
+
+      img {
+        max-width: 1rem;
+        padding-top: 0.125rem;
+      }
+
+      span {
+        font-size: 11pt;
+        color: rgb(54, 54, 54);
+        display: block;
+        max-width: 15rem;
+      }
+    }
+
+    .people-result__email {
+      overflow-wrap: anywhere;
+    }
+  }
+}

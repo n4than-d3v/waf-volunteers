@@ -9,6 +9,7 @@ public class AdmitPatient : IRequest<IResult>
 {
     public bool HasVisitedBefore { get; set; }
     public int FirstTimeAdmissionId { get; set; }
+
     public int PersonId { get; set; }
     public string Species { get; set; }
     public List<string> Reasons { get; set; }

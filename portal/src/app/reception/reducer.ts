@@ -7,6 +7,9 @@ import {
   getFirstTimePatientAdmissions,
   getFirstTimePatientAdmissionsFailure,
   getFirstTimePatientAdmissionsSuccess,
+  getFirstTimeReceptionPayments,
+  getFirstTimeReceptionPaymentsFailure,
+  getFirstTimeReceptionPaymentsSuccess,
   getMerchandise,
   getMerchandiseFailure,
   getMerchandiseSuccess,
@@ -78,6 +81,35 @@ export const receptionReducer = createReducer<ReceptionState>(
   on(getFirstTimePatientAdmissionsFailure, (state, _) => ({
     ...state,
     firstTimeAdmissions: {
+      data: null,
+      loading: false,
+      success: false,
+      error: true,
+    },
+  })),
+  on(getFirstTimeReceptionPayments, (state) => ({
+    ...state,
+    firstTimePayments: {
+      ...state.firstTimePayments,
+      loading: true,
+      success: false,
+      error: false,
+    },
+  })),
+  on(getFirstTimeReceptionPaymentsSuccess, (state, { payments }) => {
+    return {
+      ...state,
+      firstTimePayments: {
+        data: payments,
+        loading: false,
+        success: true,
+        error: false,
+      },
+    };
+  }),
+  on(getFirstTimeReceptionPaymentsFailure, (state, _) => ({
+    ...state,
+    firstTimePayments: {
       data: null,
       loading: false,
       success: false,

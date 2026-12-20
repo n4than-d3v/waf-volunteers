@@ -25,9 +25,13 @@ import {
   takePayment,
   takePaymentSuccess,
   takePaymentFailure,
+  getFirstTimeReceptionPayments,
+  getFirstTimeReceptionPaymentsSuccess,
+  getFirstTimeReceptionPaymentsFailure,
 } from './actions';
 import {
   FirstTimePatientAdmissions,
+  FirstTimeReceptionPayments,
   MerchandiseCategory,
   RecentPeopleResults,
   ReceptionDashboard,
@@ -104,6 +108,22 @@ export class ReceptionEffects {
               getFirstTimePatientAdmissionsSuccess({ admissions }),
             ),
             catchError((_) => of(getFirstTimePatientAdmissionsFailure())),
+          ),
+      ),
+    ),
+  );
+
+  getFirstTimeReceptionPayments$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(getFirstTimeReceptionPayments),
+      switchMap((action) =>
+        this.http
+          .get<FirstTimeReceptionPayments>('reception/first-time-payments')
+          .pipe(
+            map((payments) =>
+              getFirstTimeReceptionPaymentsSuccess({ payments }),
+            ),
+            catchError((_) => of(getFirstTimeReceptionPaymentsFailure())),
           ),
       ),
     ),

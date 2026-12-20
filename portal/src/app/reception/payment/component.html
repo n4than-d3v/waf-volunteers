@@ -50,12 +50,116 @@
     <section [class.show]="showPerson">
       <h2 class="title">Person</h2>
       <div class="question">
-        <people-search
-          [showRecent]="true"
-          (onSelectPerson)="selectPerson($event)"
-        ></people-search>
+        <p>Has this person visited us before?</p>
+        <p>
+          This question is to determine whether they already exist on our system
+          - if they have just admitted a patient, they will be on our system.
+        </p>
 
-        @if (selectedPerson !== null) {
+        <div class="selector">
+          <div
+            class="selectable small"
+            [class.selected]="hasVisitedBefore === 'Y'"
+            (click)="hasVisitedBefore = 'Y'"
+          >
+            <img src="images/reception/selected.svg" class="selected-img" />
+
+            <p>Yes</p>
+          </div>
+          <div
+            class="selectable small"
+            [class.selected]="hasVisitedBefore === 'N'"
+            (click)="hasVisitedBefore = 'N'"
+          >
+            <img src="images/reception/selected.svg" class="selected-img" />
+
+            <p>No</p>
+          </div>
+        </div>
+
+        @if (hasVisitedBefore === 'N') {
+
+        <div class="margin-top">
+          <p>
+            Please give them the tablet, and ask them to fill in their details.
+          </p>
+          <p>
+            After completion, their details will show below for you to select.
+          </p>
+        </div>
+
+        @if (firstTimePayments$ | async; as firstTimePayments) { @if
+        (firstTimePayments.loading && !firstTimePayments.data?.results &&
+        !firstTimePayment) {
+        <div class="waiting">
+          <spinner></spinner>
+          <p>Refreshing data...</p>
+        </div>
+        } @else if (firstTimePayments.error) {
+        <div class="error">Error occurred</div>
+        } @else if (firstTimePayments.data) { @if
+        (firstTimePayments.data.results.length === 0) {
+        <div class="waiting">
+          <spinner></spinner>
+          <p>Waiting for the form to be completed...</p>
+        </div>
+        } @else {
+        <div class="people-results">
+          @for (payment of firstTimePayments.data.results; track
+          payment.entity.id) {
+          <div
+            class="people-result"
+            [class.selected]="firstTimePayment === payment.entity.id"
+            (click)="selectFirstTimePayment(payment)"
+          >
+            <img src="images/reception/selected.svg" class="selected-img" />
+
+            <p
+              class="people-result__name"
+              [innerHTML]="
+    payment.references[0].entity.name.full
+  "
+            ></p>
+
+            <div class="people-result__address">
+              <img src="images/reception/home.svg" />
+              <span
+                [innerHTML]="
+      (payment.references[0].entity | personAddress)
+    "
+              ></span>
+            </div>
+
+            <div class="people-result__number">
+              <img src="images/reception/phone.svg" />
+              <span
+                [innerHTML]="
+      (payment.references[0].entity | personNumber)
+    "
+              ></span>
+            </div>
+
+            <div class="people-result__email">
+              <img src="images/reception/email.svg" />
+              <span
+                [innerHTML]="
+      (payment.references[0].entity | personEmail)
+    "
+              ></span>
+            </div>
+          </div>
+          }
+        </div>
+        } } } } @else if (hasVisitedBefore === 'Y') {
+
+        <div class="margin-top">
+          <people-search
+            [showRecent]="true"
+            (onSelectPerson)="selectPerson($event)"
+          ></people-search>
+        </div>
+
+        } @if (selectedPerson !== null) {
         <div class="next-back">
           <button
             class="button button--primary"

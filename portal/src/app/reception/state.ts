@@ -3,6 +3,7 @@ export interface ReceptionState {
   searchPeopleResults: Wrapper<SearchPeopleResults>;
   recentPeopleResults: Wrapper<RecentPeopleResults>;
   firstTimeAdmissions: Wrapper<FirstTimePatientAdmissions>;
+  firstTimePayments: Wrapper<FirstTimeReceptionPayments>;
   admission: Wrapper<AdmitPatientCommand>;
   payment: Wrapper<TakePaymentCommand>;
   merchandise: Wrapper<MerchandiseCategory[]>;
@@ -162,6 +163,21 @@ export interface FirstTimePatientAdmission {
   }[];
 }
 
+export interface FirstTimeReceptionPayments {
+  total: number;
+  results: FirstTimeReceptionPayment[];
+}
+
+export interface FirstTimeReceptionPayment {
+  entity: {
+    id: number;
+    created_at: string;
+  };
+  references: {
+    entity: Person;
+  }[];
+}
+
 export interface AdmitPatientCommand {
   hasVisitedBefore: boolean;
   firstTimeAdmissionId: number | null;
@@ -184,6 +200,8 @@ export enum AdmitPatientFoundAt {
 }
 
 export interface TakePaymentCommand {
+  hasVisitedBefore: boolean;
+  firstTimePaymentId: number | null;
   personId: number;
   merchandise: {
     id: number;
@@ -222,6 +240,12 @@ export const initialReceptionState: ReceptionState = {
     error: false,
   },
   firstTimeAdmissions: {
+    data: null,
+    loading: false,
+    success: false,
+    error: false,
+  },
+  firstTimePayments: {
     data: null,
     loading: false,
     success: false,

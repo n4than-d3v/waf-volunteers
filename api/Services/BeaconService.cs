@@ -14,6 +14,7 @@ public interface IBeaconService
     Task<BeaconPatientAdmissionsFilterResults> GetPatientAdmissionsAsync(DateTime after);
     Task<BeaconPatientAdmissionsFilterResults> GetFirstTimePatientAdmissionsAsync(DateTime after);
     Task<BeaconReceptionPaymentsFilterResults> GetReceptionPaymentsAsync(DateTime after);
+    Task<BeaconReceptionPaymentsFilterResults> GetFirstTimeReceptionPaymentsAsync(DateTime after);
     Task<BeaconSearchPeopleResults> SearchPeople(string text);
     Task UpdatePatientDispositionAsync(int id, BeaconDisposition disposition);
     Task UpdatePatientReferenceAsync(int id, string reference);
@@ -21,6 +22,7 @@ public interface IBeaconService
     Task<bool> AdmitPatient(AdmitPatientCommand command);
     Task<bool> AdmitFirstTimePatient(int id, AdmitPatientCommand command);
     Task<bool> TakePayment(TakePaymentCommand command);
+    Task<bool> TakeFirstTimePayment(int id, TakePaymentCommand command);
 }
 
 public partial class BeaconService : IBeaconService
@@ -96,7 +98,7 @@ public partial class BeaconService : IBeaconService
         int page = 1;
         while (running)
         {
-            var response = await _client.GetAsync($"entities/c_patient_admissions?page={page}&per_page=200&sort_by=created_at&sort_direction=desc");
+            var response = await _client.GetAsync($"entities/c_patient_admissions?page={page}&per_page=20&sort_by=created_at&sort_direction=desc");
             var results = await response.Content.ReadFromJsonAsync<BeaconPatientAdmissionsFilterResults>();
             var relevant = results.results.Where(x =>
                 after <= x.entity.created_at &&
@@ -113,9 +115,43 @@ public partial class BeaconService : IBeaconService
         return allResults;
     }
 
+    public async Task<BeaconReceptionPaymentsFilterResults> GetReceptionPaymentsAsync(DateTime after)
+    {
+        var allResults = new BeaconReceptionPaymentsFilterResults
+        {
+            total = 0,
+            results = []
+        };
+        bool running = true;
+        int page = 1;
+        while (running)
+        {
+            var response = await _client.GetAsync($"entities/c_reception_payments?page={page}&per_page=20&sort_by=created_at&sort_direction=desc");
+            var results = await response.Content.ReadFromJsonAsync<BeaconReceptionPaymentsFilterResults>();
+            var relevant = results.results.Where(x =>
+                after <= x.entity.created_at &&
+                _live <= x.entity.created_at && (
+                    x.entity.c_payment_method != null &&
+                    x.entity.c_payment_method.Length != 0
+                )
+            ).ToList();
+            running = !(results.results.Any(x => x.entity.created_at < after) || results.results.Count == 0);
+            allResults.total += relevant.Count;
+            allResults.results.AddRange(relevant);
+            page++;
+        }
+        return allResults;
+    }
+
     public async Task<bool> TakePayment(TakePaymentCommand command)
     {
         var response = await _client.PostAsJsonAsync($"entity/c_reception_payments", command);
+        return response.IsSuccessStatusCode;
+    }
+
+    public async Task<bool> TakeFirstTimePayment(int id, TakePaymentCommand command)
+    {
+        var response = await _client.PatchAsJsonAsync($"entity/c_reception_payments/{id}", command);
         return response.IsSuccessStatusCode;
     }
 
@@ -142,7 +178,7 @@ public partial class BeaconService : IBeaconService
         int page = 1;
         while (running)
         {
-            var response = await _client.GetAsync($"entities/c_patient_admissions?page={page}&per_page=200&sort_by=created_at&sort_direction=desc");
+            var response = await _client.GetAsync($"entities/c_patient_admissions?page={page}&per_page=20&sort_by=created_at&sort_direction=desc");
             var results = await response.Content.ReadFromJsonAsync<BeaconPatientAdmissionsFilterResults>();
             var relevant = results.results.Where(x =>
                 after <= x.entity.created_at &&
@@ -161,7 +197,7 @@ public partial class BeaconService : IBeaconService
         return allResults;
     }
 
-    public async Task<BeaconReceptionPaymentsFilterResults> GetReceptionPaymentsAsync(DateTime after)
+    public async Task<BeaconReceptionPaymentsFilterResults> GetFirstTimeReceptionPaymentsAsync(DateTime after)
     {
         var allResults = new BeaconReceptionPaymentsFilterResults
         {
@@ -172,11 +208,14 @@ public partial class BeaconService : IBeaconService
         int page = 1;
         while (running)
         {
-            var response = await _client.GetAsync($"entities/c_reception_payments?page={page}&per_page=200&sort_by=created_at&sort_direction=desc");
+            var response = await _client.GetAsync($"entities/c_reception_payments?page={page}&per_page=20&sort_by=created_at&sort_direction=desc");
             var results = await response.Content.ReadFromJsonAsync<BeaconReceptionPaymentsFilterResults>();
             var relevant = results.results.Where(x =>
                 after <= x.entity.created_at &&
-                _live <= x.entity.created_at
+                _live <= x.entity.created_at && (
+                    x.entity.c_payment_method == null ||
+                    x.entity.c_payment_method.Length == 0
+                )
             ).ToList();
             running = !(results.results.Any(x => x.entity.created_at < after) || results.results.Count == 0);
             allResults.total += relevant.Count;

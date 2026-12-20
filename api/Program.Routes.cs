@@ -105,6 +105,14 @@ public partial class Program
             .RequireAuthorization(receptionPolicy);
 
         apiReception
+            .MapGet(
+                "/first-time-payments",
+                (IMediator mediator) => mediator.Send(new GetFirstTimeReceptionPayments())
+            )
+            .AddNote("Reception views first time payments")
+            .RequireAuthorization(receptionPolicy);
+
+        apiReception
             .MapPost(
                 "/admit-patient",
                 (IMediator mediator, AdmitPatient request) => mediator.Send(request)
